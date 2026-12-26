@@ -1,0 +1,59 @@
+================================================================
+ aistudio-api / PG Cookie Local · Hướng dẫn nhanh (Windows)
+================================================================
+
+[CÁCH KHỞI ĐỘNG]
+  1. Giải nén vào thư mục ngắn, không dấu và không ký tự đặc biệt (ví dụ: D:\pg-cookie-local)
+  2. Nhấp đúp start.bat (tự động mở PowerShell hướng dẫn khởi chạy)
+     · Lần đầu sẽ tự tạo .venv và cài thư viện Python (mất khoảng 1-3 phút)
+     · Lần đầu sẽ hiển thị thông báo chấp nhận rủi ro:
+       - Đồng ý: chọn Chrome / Edge / Firefox, hướng dẫn nạp Extension v2.3.6
+         "AI Studio PG · Cookie 同步" (chỉ đọc Cookie của *.google.com)
+       - Không đồng ý: bỏ qua Extension, vào thẳng Web Console để nhập Cookie thủ công
+  3. Các lần sau chỉ cần mở start.bat, dịch vụ Gateway sẽ tự chạy và mở bảng điều khiển
+     http://127.0.0.1:8080/pool
+
+[CẬP NHẬT TRỰC TUYẾN & ĐỔI KÊNH STABLE / BETA]
+  · Bấm "Kiểm tra cập nhật" ở góc trên bên phải Web Console để cập nhật từ GitHub Releases
+  · Có thể chuyển đổi tại chỗ giữa kênh ổn định (stable) và thử nghiệm (beta) mà không mất
+    tài khoản, Cookie hay cấu hình.
+
+[VÌ SAO DÙNG TRÌNH DUYỆT THẬT + EXTENSION v2.3.6]
+  · Trình duyệt headless cũ dễ bị Google chặn hoặc lấy Cookie không hợp lệ
+  · Extension chuyên dụng chỉ đọc Cookie liên quan đến Google AI Studio và gửi về Gateway cục bộ
+  · Chỉ cập nhật các tài khoản đã có trong pool; chỉ khi bấm "Nhập hàng loạt" mới thêm tài khoản mới
+  · Hỗ trợ chế độ kép: chạy cục bộ không cần mật khẩu, kết nối từ xa bắt buộc mật khẩu quản trị
+
+[3 BƯỚC ĐẦU TIÊN CẦN LÀM]
+  1. Quản lý tài khoản / Cookie -> nạp Cookie qua Extension v2.3.6 hoặc dán JSON/Header thủ công
+  2. Cài đặt -> Quản lý API Key: tạo key riêng (nếu muốn giới hạn model, RPM hoặc chia sẻ cho người khác)
+  3. Kết nối ứng dụng client (SillyTavern, Cherry Studio...):
+       OpenAI tương thích -> Base URL: http://127.0.0.1:8080/v1     (Authorization: Bearer)
+       Google Gemini      -> Base URL: http://127.0.0.1:8080/v1beta (x-goog-api-key)
+
+[XEM NHẬT KÝ & BÁO LỖI]
+  · Vào mục "Chẩn đoán / Nhật ký" (/diagnostics) trên Web Console:
+    - Nhật ký gọi trực tiếp: xem chi tiết thời gian chuẩn bị / ký WAA / chờ token đầu / sinh nội dung
+    - Lỗi lưu bền vững: ghi vào data\errors.jsonl
+    - Log backend trực tiếp: data\gateway.log
+
+[CÁC FILE THƯỜNG DÙNG]
+  start.bat                Khởi động Gateway và mở Web Console
+  Dung-dich-vu.bat         Dừng toàn bộ dịch vụ Gateway và tiến trình nền
+  Dong-trinh-duyet-nen.bat Tắt chế độ làm mới bằng trình duyệt nền (không dừng Gateway)
+  Tao-loi-tat-Desktop.bat  Tạo lối tắt khởi động ngoài Desktop
+  Bat-tu-khoi-dong.bat     Bật tự khởi động cùng Windows
+  Tat-tu-khoi-dong.bat     Tắt tự khởi động cùng Windows
+  config.yaml              Cấu hình chính (strategy, alias model, giới hạn, API Key)
+  VERSION.txt              Phiên bản và kênh hiện tại (stable / beta)
+  data\accounts\           Cookie tài khoản (tự sinh khi dùng, TUYỆT ĐỐI không gửi cho người khác)
+  extension\               Extension v2.3.6 cho Chrome / Edge (có sẵn extension.zip)
+  extension-firefox\       Extension v2.3.6 cho Firefox (có sẵn aistudio-pg-cookie-sync.xpi)
+
+[XỬ LÝ LỖI & BẢO MẬT]
+  · Extension chưa kết nối: kiểm tra đã bật "AI Studio PG · Cookie 同步" trên trang tiện ích chưa
+  · Trùng cổng 8080: chạy `set AISTUDIO_PORT=8088` rồi chạy lại `start.bat`
+  · Bảo mật: Cookie tương đương quyền đăng nhập tài khoản Google, tuyệt đối không chia sẻ thư mục data\
+    hoặc file config.yaml sau khi đã nạp tài khoản.
+  · Khi mở ra LAN/Internet: bắt buộc đặt mật khẩu quản trị Web trong mục Cài đặt và tạo API Key riêng.
+================================================================

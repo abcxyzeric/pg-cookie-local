@@ -1,4 +1,4 @@
-# AI Studio API One-Click (PG Cookie Local) — Bản Việt Hóa
+# AI Studio API One-Click (PG Cookie Local)
 
 Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **Google AI Studio** thành API tương thích **OpenAI (`/v1`)** và **Google Gemini (`/v1beta`)**, hỗ trợ xoay vòng đa tài khoản tự động (`round_robin`), giữ Cookie sống, kèm giao diện Web Console và tiện ích trình duyệt (Extension) **Việt hóa 100%** (có nút chuyển đổi **`VI ⇄ 中文`** ngay trên giao diện).
 
@@ -66,11 +66,12 @@ Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **
 | --- | --- |
 | `start.bat` | Khởi động Gateway và mở Web Console |
 | `install.bat` | Cài đặt đầy đủ và tự biên dịch lại `waa-signer.exe` (không bắt buộc nếu dùng bản sẵn có) |
-| `停止服务.bat` | Dừng toàn bộ dịch vụ Gateway đang chạy |
-| `关闭静默浏览器.bat` | Đóng các tiến trình trình duyệt chạy nền nếu bị treo |
-| `创建桌面快捷方式.bat` | Tạo biểu tượng lối tắt ngoài Desktop |
-| `设置开机自启.bat` | Bật tự khởi động cùng Windows |
-| `取消开机自启.bat` | Tắt tự khởi động cùng Windows |
+| `Dung-dich-vu.bat` | Dừng toàn bộ dịch vụ Gateway đang chạy |
+| `Dong-trinh-duyet-nen.bat` | Đóng các tiến trình trình duyệt chạy nền (dịch vụ vẫn chạy) |
+| `Tao-loi-tat-Desktop.bat` | Tạo biểu tượng lối tắt ngoài Desktop |
+| `Bat-tu-khoi-dong.bat` | Bật tự khởi động cùng Windows |
+| `Tat-tu-khoi-dong.bat` | Tắt tự khởi động cùng Windows |
+| `Huong-dan-doc-truoc.txt` | Tệp hướng dẫn nhanh đi kèm dự án |
 
 ---
 
@@ -191,4 +192,4 @@ Dự án được phát hành theo giấy phép **MIT License** (xem chi tiết 
 
 - Dự án gốc: [`DeconstructedCube/aistudio-api`](https://github.com/DeconstructedCube/aistudio-api) — Copyright (c) 2026 DeconstructedCube
 - Bản one-click: [`sitingge/aistudio-api-oneclick`](https://github.com/sitingge/aistudio-api-oneclick) — Copyright (c) 2026 sitingge
-- Bản Việt hóa & đóng gói sạch này chỉ phục vụ mục đích học tập và sử dụng cá nhân. Người dùng tự chịu trách nhiệm tuân thủ điều khoản dịch vụ của Google khi sử dụng.
+- Bản đóng gói này chỉ phục vụ mục đích học tập và sử dụng cá nhân. Người dùng tự chịu trách nhiệm tuân thủ điều khoản dịch vụ của Google khi sử dụng.
