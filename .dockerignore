@@ -1,0 +1,58 @@
+# Git
+.git
+.gitignore
+
+# IDE
+.vscode
+.idea
+*.swp
+*.swo
+
+# Python & local environments
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.ruff_cache/
+
+# Local runtime data, logs & dumps (never bake personal cookies/accounts into image)
+data/
+dumps/
+config.yaml
+.env
+.env.local
+*.log
+server.log
+server.pid
+snapshot_*.log
+
+# Frontend source & node_modules (prebuilt UI is already in src/aistudio_api/static/)
+web/
+
+# Windows-only packaging & binaries
+*.bat
+*.cmd
+*.ps1
+*.zip
+waa-signer/.deps/
+waa-signer/bin/waa-signer.exe
+
+# Tests & docs
+test_*.py
+tests/
+docs/
+*.md
+!README.md
+
+# Local scripts (only scripts/updater.py is copied explicitly if needed)
+scripts/
+!scripts/updater.py
+
+# Docker files
+Dockerfile
+docker-compose*.yml
+.dockerignore
