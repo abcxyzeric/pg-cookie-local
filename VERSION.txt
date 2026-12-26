@@ -1,6 +1,6 @@
-aistudio-api 一键包（稳定版）
+aistudio-api / PG Cookie Local (stable)
 版本标签: v2026.12.26.1-stable
 通道: stable
-构建时间: 2026-12-26 10:05:02
-包含: 按模型精准思考档位拉取(minimal/xhigh/绘图模型) + 4c默认high思考 + 防误强刷ListModels + 火狐全适配与Docker在线热更新
-启动: 双击 start.bat
+构建时间: 2026-12-26T13:10:41+07:00
+包含: Giao diện tiếng Việt (VI ⇄ 中文) + Xoay vòng round_robin + Thinking level theo từng model (minimal/xhigh/gemini-helium) + Extension v2.3.6
+启动: start.bat

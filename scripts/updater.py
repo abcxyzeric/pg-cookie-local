@@ -3,7 +3,7 @@
 Designed to be called by ``scripts/launcher.ps1`` (menu item 10) with zero
 third-party dependencies beyond Python stdlib (plus optional ``git`` detection):
 
-- ``check``: query upstream GitHub repository (default ``sitingge/aistudio-api-oneclick``),
+- ``check``: query upstream GitHub repository (default ``abcxyzeric/pg-cookie-local``),
   compare against local state (``.git`` HEAD > ``data/update_state.json`` > ``VERSION.txt``),
   and print structured JSON with ``has_update``, commits, and changed files.
 - ``apply``: download the upstream release zip (proxy supported; mirrors only when the
@@ -34,8 +34,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-DEFAULT_REPO = "sitingge/aistudio-api-oneclick"
-DEFAULT_BRANCH = "save"
+DEFAULT_REPO = "abcxyzeric/pg-cookie-local"
+DEFAULT_BRANCH = "main"
 DEFAULT_CHANNEL = "stable"
 UPDATER_PROTOCOL_VERSION = 5
 USER_AGENT = "aistudio-api-oneclick-updater/5.0"

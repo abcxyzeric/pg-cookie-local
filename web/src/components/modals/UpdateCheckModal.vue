@@ -134,7 +134,7 @@ const repoUrl = computed(() => {
   if (data.value?.repo) {
     return `https://github.com/${data.value.repo}/releases`
   }
-  return 'https://github.com/sitingge/aistudio-api-oneclick/releases'
+  return 'https://github.com/abcxyzeric/pg-cookie-local/commits/main'
 })
 
 function sourceLabel(source?: string): string {
