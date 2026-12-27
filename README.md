@@ -2,7 +2,7 @@
 
 Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **Google AI Studio** thành API tương thích **OpenAI (`/v1`)** và **Google Gemini (`/v1beta`)**, hỗ trợ xoay vòng đa tài khoản tự động (`round_robin`), giữ Cookie sống, kèm giao diện Web Console và tiện ích trình duyệt (Extension) **Việt hóa 100%** (có nút chuyển đổi **`VI ⇄ 中文`** ngay trên giao diện).
 
-> **Phiên bản:** `v2026.12.26.1-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
+> **Phiên bản:** `v2026.12.27.2-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
 
 ---
 
@@ -25,6 +25,10 @@ Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **
   - Tạo nhiều **API Key** riêng cho từng người dùng/ứng dụng với giới hạn model, RPM, hạn mức ngày/tổng và tự động vô hiệu hóa khi hết hạn.
   - Tùy chỉnh `server.host` và `server.port` trực tiếp trên Web UI.
   - Hỗ trợ **Cache Replay**, bảo vệ nháp YAML khi gặp xung đột `409`, ghi YAML giữ nguyên comment.
+- **Cập nhật mới nhất (`v2026.12.27.2`):**
+  - Thêm công tắc **Ẩn chuỗi suy nghĩ gốc (tắt `mode=1`, mặc định tắt)** ngay trong phần Cài đặt giúp giữ nguyên khả năng suy luận mà không đè lên RP preset trên SillyTavern.
+  - Khôi phục hành vi mặc định `auto` cho `gemini-4-carbon`, bổ sung nhịp giữ kết nối (`10s` non-stream OpenAI, `5s` fake-stream Gemini), tối ưu HTTP/2 PING (`50s` / giới hạn 16 lần im lặng) cho các request rất dài.
+  - Sửa cách tính tốc độ `tok/s` khi suy nghĩ ẩn / giả stream kèm chú thích chi tiết trên giao diện Diagnostics.
 
 ---
 

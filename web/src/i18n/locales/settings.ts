@@ -494,4 +494,14 @@ export const SETTINGS_VI: Record<string, string> = {
   '本地免密，公网部署建议在接入页设置密码': 'Nội bộ không mật khẩu; mở Internet nên đặt mật khẩu ở tab kết nối',
   '检测到后台 Python 服务尚未重启，当前接口尚未返回': 'Phát hiện Python backend chưa khởi động lại, API hiện chưa trả về',
   '，请重启服务后刷新页面即可看到各模型真实思考档位。': ', hãy khởi động lại dịch vụ rồi tải lại trang để xem đúng mức suy luận của từng model.',
+
+  // v2026.12.27.2: hide_native_thinking toggle
+  '当前运行中的后端进程尚未重启，未能保存「隐藏原生思维链」开关；请先重启网关服务后再保存': 'Tiến trình backend đang chạy chưa được khởi động lại nên chưa thể lưu công tắc "Ẩn chuỗi suy nghĩ gốc"; vui lòng khởi động lại dịch vụ Gateway rồi lưu lại',
+  '输出增强与容错策略（抗截断 / 假流式 / 自动重试 / 断连缓存回放 / 隐藏原生思维链）': 'Chiến lược tăng cường đầu ra & chịu lỗi (Chống cắt cụt / Giả stream / Tự thử lại / Phát lại bộ đệm khi mất kết nối / Ẩn chuỗi suy nghĩ gốc)',
+  '隐藏原生思维链（关闭 mode=1，默认关闭）': 'Ẩn chuỗi suy nghĩ gốc (tắt mode=1, mặc định tắt)',
+  '开启后，发往 Google 上游的思考配置会关掉': 'Khi bật, cấu hình suy luận gửi lên Google sẽ tắt',
+  '（原生思考摘要展示开关），仅保留你指定的思考档位（': ' (công tắc hiển thị tóm tắt suy nghĩ gốc), chỉ giữ mức suy luận bạn chọn (',
+  '）或思考预算：': ') hoặc ngân sách suy luận: ',
+  '不影响模型内部深度思考与智力': 'không ảnh hưởng đến khả năng suy luận sâu hay trí thông minh bên trong của model',
+  '，只是让 Google 不再返回原生英文思维链，避免抢占酒馆等客户端的 RP 预设思维链。关闭时保持原样（选思考后缀或传思考参数时正常吐原生思维链）；保存后即时生效，无需重启。': ', chỉ ngăn Google trả về chuỗi suy nghĩ tiếng Anh gốc để tránh đè lên chuỗi suy nghĩ RP preset trên SillyTavern và các client khác. Khi tắt sẽ giữ nguyên như cũ; lưu xong có hiệu lực ngay, không cần khởi động lại.',
 }

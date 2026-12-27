@@ -164,4 +164,13 @@ export const DIAGNOSTICS_VI: Record<string, string> = {
   '请求目标：': 'Đích yêu cầu:',
   '通过': 'Cho qua',
   '通过时间': 'Lúc cho qua',
+
+  // v2026.12.26.2: tokens_per_sec basis tooltips
+  '综合生成速率（含思考）：下行总 Token ÷（发往上游 → 请求结束）': 'Tốc độ sinh tổng hợp (gồm suy nghĩ): Tổng Token đầu ra ÷ (Gửi lên upstream → Kết thúc yêu cầu)',
+  '综合生成速率：下行总 Token ÷（发往上游 → 请求结束）': 'Tốc độ sinh tổng hợp: Tổng Token đầu ra ÷ (Gửi lên upstream → Kết thúc yêu cầu)',
+  '流式出字速率：下行总 Token ÷（首包到达 → 请求结束）': 'Tốc độ xuất chữ stream: Tổng Token đầu ra ÷ (Nhận gói đầu → Kết thúc yêu cầu)',
+  '(含思考均速)': '(TB gồm suy nghĩ)',
+  '综合生成速率（含思考）：按「发往上游 → 请求结束」计算': 'Tốc độ sinh tổng hợp (gồm suy nghĩ): tính theo "Gửi lên upstream → Kết thúc yêu cầu"',
+  '综合生成速率：按「发往上游 → 请求结束」计算': 'Tốc độ sinh tổng hợp: tính theo "Gửi lên upstream → Kết thúc yêu cầu"',
+  '流式出字速率：按「首包到达 → 请求结束」计算': 'Tốc độ xuất chữ stream: tính theo "Nhận gói đầu → Kết thúc yêu cầu"',
 }

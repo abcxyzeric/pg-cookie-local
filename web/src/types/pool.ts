@@ -101,6 +101,10 @@ export interface CacheReplayConfig {
   max_entries: number
 }
 
+export interface HideNativeThinkingConfig {
+  enabled: boolean
+}
+
 export interface CacheReplayStats {
   active: number
   ready: number
@@ -111,6 +115,7 @@ export interface EnhancementsConfig {
   fake_stream: FakeStreamConfig
   auto_retry?: AutoRetryConfig
   cache_replay?: CacheReplayConfig
+  hide_native_thinking?: HideNativeThinkingConfig
 }
 
 export interface ModelAliasesConfig {
@@ -346,6 +351,7 @@ export interface ActivityEntry {
   upstream_started_time?: string | null
   first_token_at?: number | null
   first_token_time?: string | null
+  first_token_kind?: 'thinking' | 'body' | 'complete' | string | null
   finished_at?: number | null
   finished_time?: string | null
   finished_full_time?: string | null
@@ -359,6 +365,7 @@ export interface ActivityEntry {
   duration_ms: number | null
   elapsed_ms?: number | null
   tokens_per_sec?: number | null
+  tokens_per_sec_basis?: 'generation' | 'upstream' | 'upstream_with_thinking' | string | null
   error: string | null
   account_id: string | null
   account_email: string | null

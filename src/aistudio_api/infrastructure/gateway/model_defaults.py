@@ -500,6 +500,9 @@ def _default_config() -> dict[str, object]:
                 "ttl_seconds": 600,
                 "max_entries": 20,
             },
+            "hide_native_thinking": {
+                "enabled": False,
+            },
             # 模型列表：默认放开全部模型与基础原名，不做 60 条截断。
             "model_list": {
                 "chat_only": False,
@@ -956,19 +959,6 @@ def resolve_model_defaults(
     override = _compiled_model_overrides(resolved_path).get(normalized)
     if override is not None:
         resolved = resolved.overridden(override)
-
-    # gemini-4-carbon（4c）未显式指定思考档位时默认启用 HIGH（客户端显式传参或用户规则覆盖仍优先）
-    if (
-        normalized in ("gemini-4-carbon", "gemini-4-carbon-google")
-        and "thinking_config" not in resolved.generation_config_defaults
-    ):
-        from dataclasses import replace
-
-        merged_gen = dict(resolved.generation_config_defaults)
-        merged_gen["thinking_config"] = AistudioThinkingConfig(
-            level=ThinkingLevel.HIGH, mode=1
-        ).to_wire()
-        resolved = replace(resolved, generation_config_defaults=merged_gen)
 
     if resolved.is_image_model:
         allowed = {"google_search", "image_search", "google_search_and_image_search"}
@@ -1586,6 +1576,12 @@ def validate_config_sections(parsed: dict[str, object]) -> None:
                     raise ValueError(
                         "enhancements.cache_replay.max_entries 必须是 1~100 的整数"
                     )
+        hnt = enh.get("hide_native_thinking")
+        if hnt is not None:
+            if not isinstance(hnt, dict):
+                raise ValueError("enhancements.hide_native_thinking 必须是字典结构")
+            if "enabled" in hnt and not isinstance(hnt["enabled"], bool):
+                raise ValueError("enhancements.hide_native_thinking.enabled 必须是布尔值")
         mc = enh.get("model_catalog")
         if mc is not None:
             if not isinstance(mc, dict):
@@ -2171,6 +2167,19 @@ def get_configured_cache_replay_settings() -> dict[str, int | bool]:
         "ttl_seconds": ttl_seconds,
         "max_entries": max_entries,
     }
+
+
+def get_configured_hide_native_thinking(
+    config_path: str | os.PathLike[str] | None = None,
+) -> bool:
+    """是否隐藏 Google 原生思维链输出（关闭 gc[16] 中的 mode=1）；默认关闭。"""
+    enh = get_configured_enhancements(config_path)
+    raw = enh.get("hide_native_thinking")
+    if isinstance(raw, dict):
+        return bool(raw.get("enabled", False))
+    if isinstance(raw, bool):
+        return raw
+    return False
 
 
 def resolve_model_token_limits(model_id: str | None) -> tuple[int, int]:

@@ -9,6 +9,10 @@
 
 | 日期 | 版本标签 / 提交 | 适用通道 | 重点更新与修复摘要 |
 |---|---|---|---|
+| **2026-12-27** | `v2026.12.27.2` | 稳定版 / 测试版 | **Web 后台新增「隐藏原生思维链（关闭 `mode=1`，默认关闭）」开关**（位于「系统设置 → 网关增强与模型探测 → 输出增强与容错策略」，附完整大白话说明；默认关闭不影响任何现有行为；开启后在 `wire_codec.py` 编码发包时仅将 `gc[16]` 槽位 0 的 `mode=1` 关掉并保留思考档位/预算，无档位预算时清空，**不影响模型内部深度思考与智力**，仅隐藏 Google 原生英文思维链输出以免抢占酒馆 RP 预设思维链；同步纳入断连缓存回放指纹隔离，并在前端加入旧后端未重启拦截提示；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
+| **2026-12-27** | `v2026.12.27.1` | 稳定版 / 测试版 | **回退 `gemini-4-carbon`（4c）`auto` 模式至上游默认思考强度 + 补齐 OpenAI 全非流式 10s 保活心跳与 Gemini 假流式 5s 心跳**（移除 `v2026.12.26.1` 对 `4c` 硬编码的 `HIGH + mode=1` 注入，`auto` 模式下 `gc[16]` 回归 `None`，上游仍按默认深度思考但不再外露 Google 原生思维链，彻底恢复 RP 预设思维链并避免 7 轮短对话因强制 `HIGH` 静默超过 300s 断连；显式传参、`-high`/`-low` 变体与用户规则覆盖仍照常生效；为 OpenAI `/v1/chat/completions`、`/v1/responses`、`/v1/completions` 非流式补齐超过 10s 自动激活的每 10s HTTP 换行保活流，完整支持断连取消与 Cache Replay 后台续收命中回放及延迟报错归因；Gemini 原生假流式 SSE 心跳由 15s 收紧为 5s，补齐 Gemini 非流式 Cache Replay 延迟报错账号归因；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
+| **2026-12-26** | `v2026.12.26.3` | 稳定版 / 测试版 | **彻底修复超长思考/超长回复在 ~580s 触发 Google GFE `too_many_pings` 断连（502）**（优化 `h2_keepalive.py`：默认 HTTP/2 PING 间隔由 `25s` 调优为 `50s`，仍低于 60s~120s 常见代理/NAT 空闲超时且 10 分钟仅发 ~11 次；新增连接级「静默期最大连续 PING 次数」硬上限默认 `16` 次，支持 `AISTUDIO_H2_MAX_SILENT_PINGS` 配置，达到上限后停止发应用层 PING、剩余等待交由底层 `TCP SO_KEEPALIVE` 维持，仅在收到真实业务帧 `HEADERS`/`DATA`/`END_STREAM` 后清零；同步修复 `PING ACK` 重入时重置 `read=900s` 总超时的隐性问题；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
+| **2026-12-26** | `v2026.12.26.2` | 稳定版 / 测试版 | **修复调用记录 Token 生成速率虚高爆表问题**（新增 `first_token_kind` 区分「思考首包 / 正文首包 / 完整响应」；当存在静默思考 Token 但首包为正文首包、非流式/假流式/抗截断完整响应、或代理/上游整包缓冲在尾段极短瞬间冲刷时，分母自动按「发往上游 → 请求结束」计算含思考综合速率，彻底修复将数百秒思考 Token 除以零点几秒正文尾段算出数万 `tok/s` 的问题；断连缓存回放命中不再产出虚假速率；前端详情与表格新增速率口径悬浮提示与 `(含思考均速)` 标签；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
 | **2026-12-26** | `v2026.12.26.1` | 稳定版 / 测试版 | **按模型精准思考档位拉取（含 `minimal` / `xhigh` 与绘图模型）+ `gemini-4-carbon` 默认 `high` 思考 + 防误强刷上游防风控加固**（直接复用现有 `ListModels` `item[71]` 能力元数据解码各模型真实支持的思考档位，全程零额外探活请求；修复切换设置/号池/API Key 弹窗时误传 `refresh=true` 强刷上游 `ListModels` 的风控隐患；完整支持 `-minimal` 后缀与 `level=4` 线协议、绘图模型如 `gemini-nano-banana-3`/`2.1`/`3.1-flash-image` 同时展示画幅/画质与思考强度开关、以及 `gemma-4` 仅 `minimal/high` 精准识别；`gemini-4-carbon` 未指定思考档位时默认启用 `high` 且尊重客户端显式覆盖；升级运行期 400 被动降级学习为全档位通用；规则编辑器补齐 `XHIGH`，并新增前后端版本未重启提醒；因未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接在线热更新） |
 | **2026-12-25** | `v2026.12.25.2` | 稳定版 / 测试版 | **火狐浏览器全链路深度适配 + 重打 `v2.3.6` XPI/ZIP 扩展包 + Docker 智能在线热更新（更新器 v5 + 容器原地守护重启）**（重新打包 `extension-firefox/aistudio-pg-cookie-sync.xpi` 与 `extension/extension.zip` 至 `v2.3.6`；修复火狐弹窗 `browser.*` 原生 Promise 与权限手势兼容；火狐永久安装版支持自动覆盖更新 Profile XPI 并温和重启升级，标准版临时载入新增一键打开 `about:debugging` 调试页并修复 `-new-tab` 启动参数；更新器升级至协议 v5，Docker 容器基于跨平台 `waa-signer` 源码指纹与依赖预检自动放行日常纯代码/前端/扩展热更新，并通过 `docker-entrypoint.sh` 退出码 `42` 守护实现容器不掉线原地热重启，仅在涉及签名器源码变更、跨通道切换或新增依赖时拦阻并给出宿主机重建命令） |
 | **2026-12-25** | `v2026.12.25.1` | 稳定版 / 测试版 | **付费 Pro / 免费试用 Pro 区分与单模型自动隔离 + 局域网免 Key 直连 + 扩展双模式（本机免密抗攻击 / 跨设备推 Cookie 必验密码）+ 扩展 v2.3.6 + 访客拦截审计与旧版扩展兼容**（识别 `GetAiStudioBenefitTier` 付费标记并发送官方 `TIER1:TRIAL`/`TIER2:TRIAL` 头；付费旗舰模型优先分流正式付费号，遇无权/`429 limit:0`/试用 Pro 连续 403 自动单模型隔离秒切不连累其他模型；未设 API Key 时仅放行本机与标准局域网直连免 Key，公网/反代/隧道仍严拦 401；本机扩展直连免密不受 429 锁定影响，跨设备推送 Cookie 强制验目标网关管理密码；扩展模式支持手动导入外部非扩展 Google PG Cookie 与旧版扩展温和重启升级） |
@@ -43,6 +47,38 @@
 ---
 
 ## 详细更新与修复记录
+
+### 2026-12-27 · `v2026.12.27.2`（稳定版 / 测试版）
+- **Web 后台新增「隐藏原生思维链（关闭 `mode=1`，默认关闭）」独立开关**（`model_defaults.py`、`routes_system.py`、`wire_codec.py`、`cache_replay.py`、`SettingsView.vue`、`pool.ts`）：
+  - 在 Web 控制台 **系统设置 → 网关增强与模型探测 → 输出增强与容错策略** 卡片下方新增 `enhancements.hide_native_thinking.enabled` 开关（默认 `false`），附带完整大白话说明，保存后即时热生效，不改变其他任何现有规则。
+  - 开启后在 `wire_codec.py` 编码发往 Google 上游的请求时，仅把 `gc[16]` 槽位 0 的 `mode=1`（`includeThoughts` 展示开关）改为 `0`（若仅有 `[1]` 而无思考档位/预算则清空为 `None`），完整保留 `-low`/`-medium`/`-high`/`-xhigh` 档位与 `thinkingBudget` 预算本身——**不影响模型内部深度思考与智力**，只隐藏 Google 原生英文思考摘要，方便酒馆 RP 场景在高思考档位下依然纯净使用预设思维链。
+  - 同步将该开关状态纳入 `cache_replay` 回放指纹（避免切换开关后误命中旧缓存），并在前端保存响应中增加旧后端未重启检测，若检测到运行中的后端缺少该字段则明确报错提示先重启服务。
+  - *注：本版本未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接后台一键热更新。*
+
+### 2026-12-27 · `v2026.12.27.1`（稳定版 / 测试版）
+- **回退 `gemini-4-carbon`（4c）`auto` 默认思考强度，修复 RP 预设思维链被原生 CoT 顶掉及超长静默断连**（`model_defaults.py`、`model_discovery.py`）：
+  - **原因**：`v2026.12.26.1` 在 `resolve_model_defaults` 中为 `gemini-4-carbon` 硬编码注入了 `thinking_config = [1, None, None, 3]`（`HIGH + mode=1`），既强开了原生思考摘要输出（`mode=1` 导致酒馆优先展示 Google 原生 CoT、顶掉 RP 预设思维链），又把普通对话强拉至 `HIGH` 深度导致 7 轮短对话静默思考超 300s 触发断连。
+  - **修复**：移除 `4c` 硬编码默认注入与 `get_supported_thinking_levels` 强制覆盖 `high` 的逻辑，离线兜底同步回 `medium`。未指定思考参数的 `auto` 请求 `gc[16]` 回归 `None`（实网验证上游仍照常深度思考，但不再外露原生 CoT 摘要）；客户端显式传 `reasoning_effort`、选择 `-high`/`-medium`/`-low` 变体或在 `config.yaml` 自定义规则时依然照常优先生效。
+- **为 OpenAI 全系列非流式接口补齐 10 秒 HTTP 换行保活心跳，收紧 Gemini 假流式心跳至 5 秒**（`routes_openai.py`、`api_service_gemini.py`、`routes_gemini.py`）：
+  - 新增统一执行器 `_execute_openai_nonstream_response`，接入 `POST /v1/chat/completions`、`POST /v1/responses`、`POST /v1/completions` 非流式（`stream=false`）：10 秒内返回仍走标准 `JSONResponse`（零多余字节）；超过 10 秒自动切换分块保活流，每 10 秒下发一个 JSON 空白换行 `\n`（附带 `Cache-Control: no-cache`、`X-Accel-Buffering: no`），防止客户端或反代在长思考期间提前超时，收尾后吐出完整合法 JSON。
+  - 完整兼容关缓存时客户端断连立即取消后台任务、开 Cache Replay 时断连保留后台续收并命中回放（`X-Cache-Replay: hit`），以及超过 10 秒后失败的延迟错误体序列化、单条错误留档与账号归因。
+  - 将 Gemini 原生假流式等待期间的 SSE 空文本保活间隔从 `15.0s` 收紧至 `5.0s`，并补齐 Gemini 非流式 Cache Replay 延迟报错时的账号归因（`sync_attempt_account_from_task`）与断连清理。
+  - *注：本版本未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接后台一键热更新。*
+
+### 2026-12-26 · `v2026.12.26.3`（稳定版 / 测试版）
+- **彻底修复超长思考/超长回复在 ~580s 触发 Google GFE `ENHANCE_YOUR_CALM (11) / too_many_pings` 报 502**（`h2_keepalive.py`、`.env.example`）：
+  - **原因**：此前默认每 `25s` 发送一次 HTTP/2 PING 且静默期无连续次数上限，当 `gemini-4-neon-抗截断`/`假流式` 或超长静默思考请求在无业务帧返回期间持续等待 ~580s~583s（累计 ~23 次连续 PING）时，会精准触发 Google GFE 的 `too_many_pings` 强制下发 `GOAWAY` 断连。
+  - **修复**：
+    1. 将默认 HTTP/2 PING 间隔从 `25.0s` 调整为 `50.0s`（低于常见代理/NAT 60s~120s 空闲超时，同时 10 分钟仅发 ~11 次、15 分钟最多 16 次，远离 GFE 23 次红线；保留 `AISTUDIO_H2_PING_INTERVAL` 环境变量配置）。
+    2. 新增连接级「无业务帧期间最大连续 PING 次数」硬上限（默认 `16` 次，支持 `AISTUDIO_H2_MAX_SILENT_PINGS` 配置为正整数、`0` 关闭或 `unlimited` 不限）；计数挂在连接对象上，收到 `PING ACK` 绝不清零，仅在收到真实业务帧（`ResponseReceived` / `DataReceived` / `StreamEnded` / `StreamReset` 等）时清零；达到上限后停止发应用层 H2 PING，剩余等待交由已启用的 `TCP SO_KEEPALIVE` 维持。
+    3. 同步修正此前 `PING ACK` 每次返回重入时悄悄重置 `read=900s` 总读超时的隐性问题，改为按连接级静默起点准确计算总超时。
+  - *注：本版本未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接后台一键热更新。*
+
+### 2026-12-26 · `v2026.12.26.2`（稳定版 / 测试版）
+- **修复调用记录 Token 生成速率（`tok/s`）口径错位导致的数万 `tok/s` 爆表问题**（`activity_log.py`、`api_service_gemini.py`、`ActivityDetailPanel.vue`、`DiagnosticsView.vue`）：
+  - `mark_first_token` 新增 `first_token_kind`（`thinking` / `body` / `complete`）标记，区分真流式思考首包、正文首包与非流式/假流式完整响应。
+  - 修复此前直接用「全部下行 Token（含思考 + 正文）÷ 首包到结束耗时」导致静默思考场景（如上游思考 200s 产出 6000 思考 Token，最后 0.3s 吐出 350 字正文）被算成 `20,000+ tok/s` 的问题：静默思考、非流式/假流式/抗截断、以及代理/上游整包缓冲在尾段极短瞬间冲刷时，分母自动对齐为「发往上游 → 请求结束」计算真实综合生成速率；真流式实时推思考首包或无思考模型继续按「首包到结束」计算实时出字速率；断连缓存回放命中不再产出虚假速率。
+  - 前端调用记录与详情卡片新增速率口径悬浮提示，并在静默思考综合速率旁标注 `(含思考均速)`。
 
 ### 2026-12-26 · `v2026.12.26.1`（稳定版 / 测试版）
 - **零额外请求、零风控的按模型精准思考档位拉取**（`model_discovery.py`、`enhancements.py`、`model_defaults.py`、`routes_system.py`）：

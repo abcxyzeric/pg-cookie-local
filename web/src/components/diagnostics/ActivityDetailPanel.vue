@@ -81,6 +81,16 @@ const latencyBreakdown = computed(() => {
 
 const cleanModel = computed(() => (props.item.model || '-').replace(/^models\//, ''))
 const cleanRequested = computed(() => (props.item.requested_model || '').replace(/^models\//, ''))
+const speedTooltip = computed(() => {
+  const basis = props.item.tokens_per_sec_basis
+  if (basis === 'upstream_with_thinking') {
+    return t('综合生成速率（含思考）：下行总 Token ÷（发往上游 → 请求结束）')
+  }
+  if (basis === 'upstream') {
+    return t('综合生成速率：下行总 Token ÷（发往上游 → 请求结束）')
+  }
+  return t('流式出字速率：下行总 Token ÷（首包到达 → 请求结束）')
+})
 </script>
 
 <template>
@@ -117,7 +127,7 @@ const cleanRequested = computed(() => (props.item.requested_model || '').replace
         </span>
         <span class="font-mono text-slate-600">
           {{ t('总计 {ms}', { ms: fmtMs(totalMs) }) }}
-          <template v-if="item.tokens_per_sec"> · {{ item.tokens_per_sec }} tok/s</template>
+          <span v-if="item.tokens_per_sec" :title="speedTooltip"> · {{ item.tokens_per_sec }} tok/s</span>
         </span>
       </div>
       <div class="h-2 w-full rounded-full bg-slate-200/80 overflow-hidden flex">
@@ -291,8 +301,8 @@ const cleanRequested = computed(() => (props.item.requested_model || '').replace
             {{ t('缓存: 未命中') }}
           </span>
           <span>{{ t('总计:') }} {{ item.total_tokens ? item.total_tokens.toLocaleString() : '-' }}</span>
-          <span v-if="item.tokens_per_sec" class="text-emerald-700 font-semibold">
-            {{ item.tokens_per_sec }} tok/s
+          <span v-if="item.tokens_per_sec" class="text-emerald-700 font-semibold" :title="speedTooltip">
+            {{ item.tokens_per_sec }} tok/s<span v-if="item.tokens_per_sec_basis === 'upstream_with_thinking'" class="ml-1 text-[10px] font-normal text-slate-400">{{ t('(含思考均速)') }}</span>
           </span>
         </div>
       </div>
