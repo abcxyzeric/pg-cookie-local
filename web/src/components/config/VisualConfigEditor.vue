@@ -55,6 +55,7 @@ type EditorTab = 'quotas' | 'paid' | 'rotator' | 'models' | 'yaml'
 
 const activeTab = ref<EditorTab>('quotas')
 const rawYaml = ref(props.initialYaml || '')
+const lastAppliedInitialYaml = ref<string | undefined>(undefined)
 const parsedConfig = ref<ParsedConfigYaml>({})
 const yamlParseError = ref<string | null>(null)
 const visualDirty = ref(false)
@@ -87,6 +88,13 @@ const filteredProfilesWithIndex = computed(() => {
       const inExact = exact.some((e) => String(e ?? '').toLowerCase().includes(kw))
       return inName || inContains || inPrefix || inExact
     })
+})
+
+const allModelKeys = computed(() => {
+  const rawModels = parsedConfig.value.model_defaults?.models
+  const allModels =
+    rawModels && typeof rawModels === 'object' && !Array.isArray(rawModels) ? rawModels : {}
+  return Object.keys(allModels)
 })
 
 const filteredModels = computed(() => {
@@ -163,20 +171,31 @@ function syncStateToYaml(): string {
 watch(
   () => props.initialYaml,
   (val) => {
-    if (val !== undefined) {
-      // 如果存在未保存草稿或 409 冲突待处理，不自动覆盖用户正在编辑的内容
-      if (conflictMessage.value) return
-      rawYaml.value = val
-      visualDirty.value = false
-      dirtySections.value.clear()
-      const ok = parseYamlToState(val)
-      if (!ok) {
-        // 配置文件写坏时自动切到 YAML 源码页方便直接修复，绝不让可视化表单把空对象覆盖回去
-        activeTab.value = 'yaml'
+    if (val === undefined) return
+    const isInitialLoad = lastAppliedInitialYaml.value === undefined
+    if (!isInitialLoad) {
+      if (val === lastAppliedInitialYaml.value) return
+      // 若用户存在未保存草稿或尚未解决的冲突，绝不静默冲毁正在编辑的内容
+      if (conflictMessage.value || visualDirty.value || hasUnsavedChanges.value) {
+        if (!conflictMessage.value) {
+          conflictMessage.value = t(
+            '检测到后端 config.yaml 已被其他操作更新；您的未保存草稿已安全保留，请选择「放弃修改并拉取最新」或「强制用当前草稿覆盖保存」。'
+          )
+        }
+        return
       }
     }
+    rawYaml.value = val
+    lastAppliedInitialYaml.value = val
+    visualDirty.value = false
+    dirtySections.value.clear()
+    const ok = parseYamlToState(val)
+    if (!ok) {
+      // 配置文件写坏时自动切到 YAML 源码页方便直接修复，绝不让可视化表单把空对象覆盖回去
+      activeTab.value = 'yaml'
+    }
   },
-  { immediate: true }
+  { immediate: true },
 )
 
 function switchTab(tab: EditorTab) {
@@ -258,6 +277,13 @@ function deleteProfile(index: number) {
   markVisualDirty('model_defaults')
 }
 
+function handleSelectExistingModel(modelKey: string) {
+  if (filterKeyword.value.trim()) {
+    filterKeyword.value = ''
+  }
+  toast.info(t('模型 "{model}" 已存在覆盖配置，已为您定位展开，未覆盖原有规则', { model: modelKey }))
+}
+
 function updateModelsOverride(updatedSubset: ModelOverrideMap) {
   // 若当前开启了筛选关键词，只更新/增删可见子集中的键，完整保留被筛选隐藏的其他模型规则！
   const existingAll =
@@ -276,6 +302,10 @@ function updateModelsOverride(updatedSubset: ModelOverrideMap) {
       }
     }
     for (const [k, v] of Object.entries(updatedSubset || {})) {
+      // 纵深防御：若隐藏的完整字典中已存在同名模型，禁止用新建空对象覆写它
+      if (!visibleBefore.has(k) && k in existingAll) {
+        continue
+      }
       mergedModels[k] = v
     }
   } else {
@@ -442,6 +472,12 @@ function handleDiscardAndReload() {
   conflictMessage.value = null
   visualDirty.value = false
   dirtySections.value.clear()
+  lastAppliedInitialYaml.value = undefined
+  if (props.initialYaml !== undefined) {
+    rawYaml.value = props.initialYaml
+    lastAppliedInitialYaml.value = props.initialYaml
+    parseYamlToState(props.initialYaml)
+  }
   emit('reload')
 }
 function handleYamlKeydown(e: KeyboardEvent) {
@@ -760,7 +796,9 @@ onBeforeRouteLeave((_to, _from, next) => {
       <!-- Section 2: Specific Model Overrides -->
       <ModelOverrideCard
         :models="filteredModels"
+        :all-model-keys="allModelKeys"
         @update:models="updateModelsOverride"
+        @select-existing="handleSelectExistingModel"
       />
     </div>
 

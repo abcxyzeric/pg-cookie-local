@@ -9,6 +9,11 @@
 
 | 日期 | 版本标签 / 提交 | 适用通道 | 重点更新与修复摘要 |
 |---|---|---|---|
+| **2026-12-30** | `v2026.12.30.1` | 稳定版 / 测试版 | **Linux / VPS 全链路适配 + 引导控制台 + 自定义路径装浏览器 + 纯 VPS 直连续期自动禁用扩展保活 + 完整操作手册**：新增纯 Linux 引导控制台 `scripts/linux_console.py`（`bash start.sh --menu`，零 Windows 依赖；`11` 自定义路径安装独立版浏览器、`12` 纯 VPS 无人值守直连续期开关、`13` 手动重检、`2`/`3` 启停 `Xvfb + noVNC` 虚拟桌面）；Web 控制台顶栏在 Linux 无浏览器时自动显示「安装浏览器」按钮与弹窗（仅启动/更新后/手动触发检测，不轮询）；开放 `PUT /pool/cookies` 的 `allow_direct_rotate` 接口并在开启时**自动禁用扩展保活**（联动 `browser_mode="off"`、`consent="declined"` 与 `/pool/extension/config` `enabled=false`）；`setup-linux-browser.sh` 与 `linux_browser_installer.py` 自动避开 Ubuntu 24.04 snap 空壳、修复 `awk` `SIGPIPE`、`setsid` 防 SSH 断连退出、自动安装 `libnspr4/libnss3` 共享库与 `fonts-noto-cjk` 中文字体、支持 `--browser-bin` 复用与 `--start-url`；`waa-signer/build.sh` 新增阿里云 Go 镜像自动回退（严格保留 SHA-256 校验）；新增 [docs/LINUX_VPS_MANUAL.md](docs/LINUX_VPS_MANUAL.md) 与 [docs/LINUX_VPS_KEEPALIVE.md](docs/LINUX_VPS_KEEPALIVE.md) |
+| **2026-12-29** | `v2026.12.29.1` | 稳定版 / 测试版 | **PR #13 安全审计加固（按 4 项兼容性决策合入）+ PR #6 Schema/工具索引修复 + 扩展 `v2.3.10`（修复未登录误报与多登槽位撞 `u/0`）+ 大请求体按鉴权放行策略**（全栈安全加固含 Fail-Closed 在线更新器强制官方 SHA-256 与 503 维护态、管理密码与 `/v1` API Key 彻底解耦、窄化扩展 CORS、跨站 CSRF 拦截、Go/CGO `waa-signer` 代理与稀疏数组边界加固、默认 `0.0.0.0` 与完整 `defaults/config.yaml` 模板；修复 OpenAI/`/v1beta`/`/v1/responses` 空 `enum`/空 `const`/`$defs+$ref` 报 400 与假流式并行工具调用 `index`；`/v1`/`/v1beta` 对合法 Key 或未设 Key 时的本机/局域网直连默认不拦请求体大小，`AISTUDIO_MAX_REQUEST_BODY_BYTES` 显式配置仍生效；扩展 `v2.3.10` 恢复 `*://*.google.com/*` 修复误报未登录、加速重装长轮询连接并修正重装提示、升级 OGS HTML 多账号解析与重定向 URL 校验、`import-all` 随包携带默认容器 `emails_map`，后端锚点同步先统一无冲突修复 `u/0`~`u/N` 槽位再扩散 Cookie；本版涉及 `waa-signer` 源码更新，Docker 容器请宿主机执行 `docker compose build --no-cache && docker compose up -d` 重建） |
+| **2026-12-28** | `v2026.12.28.3` | 稳定版 / 测试版 | **11 项稳定性与协议深度修复 + 2 处同源隐患封堵 + Chrome/Edge/Firefox 扩展 v2.3.7 适配**（流式无权模型支持默认自动换号重试；保活双循环独立唤醒事件根治 Python 3.13 保存设置后卡死/空转；Docker 入口脚本等待子进程优雅收尾 + Uvicorn 8s 优雅停机；`start.sh` 保留 `.env` 监听地址/端口；`countTokens` 仅校验不扣 Key 次数；400 参数校验与引号回显防误隔离模型并修齐顶层 JSON 报错解包；>1 MB 大请求审计日志去重；Chrome/Edge 与 Firefox 扩展 v2.3.7 持久化远程鉴权暂停态并每 30 分钟自动试探恢复，补齐火狐原生 `browser.*` API 与 ESR 定时器兼容；`/v1/images/generations` 支持 `size` 宽高比/2K/4K 映射与 `n>1` 明确 400 提示；`/v1/responses` 空回复全通道兜底提示；超时错误统一返回 504 `DEADLINE_EXCEEDED` 且修复前 10s 内超时误入 200 保活流；未改动 `waa-signer`，Docker 容器支持直接一键热更新） |
+| **2026-12-28** | `v2026.12.28.2` | 稳定版 / 测试版 | **扩展模式下修改监听端口新增同步修改扩展端口提醒弹窗**（在「系统设置 → 自定义监听端口与网卡地址」点击「仅保存」或「保存并重启生效」且端口实际变更时，若检测到当前启用了扩展模式或有扩展在线连接，自动弹出醒目提示弹窗告知必须同步修改浏览器扩展的「网关地址」端口以免无法传输 Cookie 及自动保活，附带新扩展地址一键复制与操作说明，点击「确定」后消失；重启模式下先停留等点击「确定」再自动跳转新端口，避免被自动跳转冲掉提示；纯手动导入模式与仅改网卡地址不弹窗；未改动 `waa-signer`，Docker 容器支持直接一键热更新） |
+| **2026-12-28** | `v2026.12.28.1` | 稳定版 / 测试版 | **修复 Docker 多阶段构建报 `UndefinedArgInFrom / base name (${PYTHON_IMAGE}) should not be blank` 构建失败**（将 `Dockerfile` 中 `ARG PYTHON_IMAGE=python:3.11-slim-bookworm` 从第二阶段 `FROM` 上方移至首个 `FROM` 之前的全局作用域，彻底解决 `docker compose up -d` 在 BuildKit 下因 Stage 1 局部作用域导致 `${PYTHON_IMAGE}` 为空的问题，并新增 Dockerfile 全局 `ARG` 作用域防回归单测；未改动 `waa-signer`，已运行的 `v2026.12.25.2+` Docker 容器支持直接一键在线热更新） |
 | **2026-12-27** | `v2026.12.27.2` | 稳定版 / 测试版 | **Web 后台新增「隐藏原生思维链（关闭 `mode=1`，默认关闭）」开关**（位于「系统设置 → 网关增强与模型探测 → 输出增强与容错策略」，附完整大白话说明；默认关闭不影响任何现有行为；开启后在 `wire_codec.py` 编码发包时仅将 `gc[16]` 槽位 0 的 `mode=1` 关掉并保留思考档位/预算，无档位预算时清空，**不影响模型内部深度思考与智力**，仅隐藏 Google 原生英文思维链输出以免抢占酒馆 RP 预设思维链；同步纳入断连缓存回放指纹隔离，并在前端加入旧后端未重启拦截提示；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
 | **2026-12-27** | `v2026.12.27.1` | 稳定版 / 测试版 | **回退 `gemini-4-carbon`（4c）`auto` 模式至上游默认思考强度 + 补齐 OpenAI 全非流式 10s 保活心跳与 Gemini 假流式 5s 心跳**（移除 `v2026.12.26.1` 对 `4c` 硬编码的 `HIGH + mode=1` 注入，`auto` 模式下 `gc[16]` 回归 `None`，上游仍按默认深度思考但不再外露 Google 原生思维链，彻底恢复 RP 预设思维链并避免 7 轮短对话因强制 `HIGH` 静默超过 300s 断连；显式传参、`-high`/`-low` 变体与用户规则覆盖仍照常生效；为 OpenAI `/v1/chat/completions`、`/v1/responses`、`/v1/completions` 非流式补齐超过 10s 自动激活的每 10s HTTP 换行保活流，完整支持断连取消与 Cache Replay 后台续收命中回放及延迟报错归因；Gemini 原生假流式 SSE 心跳由 15s 收紧为 5s，补齐 Gemini 非流式 Cache Replay 延迟报错账号归因；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
 | **2026-12-26** | `v2026.12.26.3` | 稳定版 / 测试版 | **彻底修复超长思考/超长回复在 ~580s 触发 Google GFE `too_many_pings` 断连（502）**（优化 `h2_keepalive.py`：默认 HTTP/2 PING 间隔由 `25s` 调优为 `50s`，仍低于 60s~120s 常见代理/NAT 空闲超时且 10 分钟仅发 ~11 次；新增连接级「静默期最大连续 PING 次数」硬上限默认 `16` 次，支持 `AISTUDIO_H2_MAX_SILENT_PINGS` 配置，达到上限后停止发应用层 PING、剩余等待交由底层 `TCP SO_KEEPALIVE` 维持，仅在收到真实业务帧 `HEADERS`/`DATA`/`END_STREAM` 后清零；同步修复 `PING ACK` 重入时重置 `read=900s` 总超时的隐性问题；未改动 `waa-signer`，Docker 容器支持直接一键在线热更新） |
@@ -47,6 +52,35 @@
 ---
 
 ## 详细更新与修复记录
+
+### 2026-12-28 · `v2026.12.28.3`（稳定版 / 测试版）
+- **流式无权限模型自动换号 + 保活双循环防卡死 + Docker 优雅停机 + `start.sh` 兼容 `.env`**：
+  - **流式换号补齐**（`api_service_gemini.py`）：在流式绑定阶段与流式输出阶段两处换号判断中补齐 `ModelUnavailableForAccountError`，自动重试关闭时遇到无权模型也能与非流式一样自动换号重试，不再直接报 403。
+  - **保活双循环防卡死/空转**（`cookie_keepalive.py`）：`keepalive_loop` 与 `silent_browser_keepalive_loop` 改用各自独立的事件循环绑定唤醒信号，循环头部各自清除并支持跨线程 `call_soon_threadsafe` 唤醒，彻底根治保存自动保活设置后 Python 3.13 卡死或 3.11 空转占满 CPU 的问题。
+  - **Docker 优雅停机与热重启兼容**（`docker-entrypoint.sh`、`app.py`）：收到 `SIGTERM/SIGINT/QUIT` 后持续 `wait "$CHILD_PID"` 直到网关真正完成收尾退出（保留退出码 `42` 原地热更新），并在 Docker 内为 Uvicorn 配置 `timeout_graceful_shutdown=8`（可用 `AISTUDIO_GRACEFUL_SHUTDOWN_TIMEOUT` 覆盖）。
+  - **`start.sh` 保留 `.env` 监听配置**（`start.sh`）：仅在命令行或环境变量显式传入时透传 `--host` / `--port`（兼容 macOS bash 3.2 `set -u`），未显式传入时交由程序按 `环境变量 > .env > config.yaml > 默认值` 顺序解析。
+- **接口配额、错误分类、大请求审计、生图与 `/v1/responses` 修复**：
+  - **`countTokens` 不扣 Key 次数**（`routes_gemini.py`）：改为 `consume=False`，保留过期与模型白名单检查但不再扣减日/总次数。
+  - **400 参数报错防误判单模型隔离**（`domain/errors.py`）：过滤 `Invalid value at` / `function_declarations` / `Invalid JSON payload` 等字段校验错误并剥离引号内回显的用户文本；同步修复 `parse_upstream_grpc_error` 遗漏顶层 JSON 对象错误解包的问题，确保真正的 400/403/404 权限报错仍能精准识别。
+  - **>1 MB 大请求单条审计日志**（`app.py`、`dependencies.py`）：`_SecurityGateMiddleware` 预检通过后按作用域写入 `request.state` 标记，避免同一请求在访问审计中重复记两条通过（错误 Key 仍直接拦截 401）。
+  - **`/v1/images/generations` 支持 `size` 与 `n` 校验**（`routes_openai.py`）：按模型能力将 `size`（如 `1792x1024`、`2048x2048`、`4096x2304`、`auto`）映射到最接近宽高比，长边 ≥ 2048/4096 自动升级 `2K`/`4K`；`n > 1` 或非法 `n`/`size` 返回清晰 400 提示。
+  - **`/v1/responses` 空回复全通道兜底提示**（`openai_compat.py`、`routes_openai.py`）：非流式、假流式、真流式在安全拦截或空候选时统一补齐兜底提示与完整 SSE 生命周期，不误覆盖正常工具调用或思考内容。
+  - **超时统一返回 504 `DEADLINE_EXCEEDED`**（`api_service_gemini.py`、`routes_gemini.py`、`routes_openai.py`）：`classify_gemini_error_payload` 支持 `TimeoutError` 与 `httpx.TimeoutException` 映射 504；同步修复 Python 3.11+ 下非流式前 10 秒内抛出 `TimeoutError` 被 `asyncio.wait_for` 误接成 200 保活流的问题。
+- **浏览器扩展 v2.3.7（Chrome / Edge / Firefox 同步适配重打）**：
+  - `extension/background.js` 与 `extension-firefox/background.js` 持久化远程鉴权暂停态与暂停时间戳（`remoteAuthPaused` / `remoteAuthPausedAt`），后台回收重启后不再用错误密码反复发请求，每 30 分钟自动试探恢复一次；同步将后台脚本全面迁移至 `extApi`（火狐原生 `browser.*` Promise API + ESR 定时器最小周期回退兼容），重打 `extension.zip` 与 `aistudio-pg-cookie-sync.xpi` 至 `v2.3.7`。
+  - *注：本版本未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接后台一键热更新。*
+
+### 2026-12-28 · `v2026.12.28.2`（稳定版 / 测试版）
+- **扩展模式下修改监听端口新增同步提醒弹窗**（`NetworkAccessCard.vue`）：
+  - 在「系统设置 → 自定义监听端口与网卡地址」保存新端口时，预先检测当前是否启用浏览器扩展模式（已同意安装扩展或有扩展实例在线）；当端口号实际变化且处于扩展模式时，弹出「请同步修改浏览器扩展端口」提醒框，明确提示不改扩展端口会导致无法传输 Cookie 与自动保活续期，并提供新本机扩展地址 `http://127.0.0.1:<新端口>` 一键复制按钮和扩展弹窗修改指引。
+  - 点击「确定」后弹窗关闭；若通过「保存并重启生效」触发，会先等待用户点击「确定」再自动跳转至新端口地址，避免 2.8 秒自动跳转导致提示一闪而过；纯手动导入模式或仅改监听网卡地址不弹窗打扰。
+  - *注：本版本未改动 `waa-signer` 源码，`v2026.12.25.2+` Docker 容器支持直接后台一键热更新。*
+
+### 2026-12-28 · `v2026.12.28.1`（稳定版 / 测试版）
+- **修复 Docker 多阶段构建在 BuildKit 下报 `base name (${PYTHON_IMAGE}) should not be blank` 的构建失败**（`Dockerfile`、`tests/unit/test_stability_and_updater.py`）：
+  - **原因**：此前 `ARG PYTHON_IMAGE=python:3.11-slim-bookworm` 位于 Stage 1 `FROM ${GO_IMAGE}` 之后、Stage 2 `FROM ${PYTHON_IMAGE}` 之前；按 Dockerfile 规范，首个 `FROM` 之后声明的 `ARG` 仅在当前构建阶段内有效，导致第二阶段 `FROM ${PYTHON_IMAGE}` 解析为空并直接终止 `docker compose up -d` 构建。
+  - **修复**：将 `ARG PYTHON_IMAGE=python:3.11-slim-bookworm` 上移至整个 `Dockerfile` 顶部、首个 `FROM` 之前的全局作用域（与 `ARG GO_IMAGE` 并列），并新增回归单元测试校验所有 `FROM ${ARG}` 均已在全局声明且具备非空默认值。
+  - *注：本版本未改动 `waa-signer` 源码，已运行的 `v2026.12.25.2+` Docker 容器仍支持后台一键热更新。*
 
 ### 2026-12-27 · `v2026.12.27.2`（稳定版 / 测试版）
 - **Web 后台新增「隐藏原生思维链（关闭 `mode=1`，默认关闭）」独立开关**（`model_defaults.py`、`routes_system.py`、`wire_codec.py`、`cache_replay.py`、`SettingsView.vue`、`pool.ts`）：

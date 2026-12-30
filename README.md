@@ -2,7 +2,7 @@
 
 Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **Google AI Studio** thành API tương thích **OpenAI (`/v1`)** và **Google Gemini (`/v1beta`)**, hỗ trợ xoay vòng đa tài khoản tự động (`round_robin`), giữ Cookie sống, kèm giao diện Web Console và tiện ích trình duyệt (Extension) **Việt hóa 100%** (có nút chuyển đổi **`VI ⇄ 中文`** ngay trên giao diện).
 
-> **Phiên bản:** `v2026.12.27.2-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
+> **Phiên bản:** `v2026.12.30.1-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
 
 ---
 
@@ -14,7 +14,7 @@ Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **
   - Lấy chính xác danh sách mức suy nghĩ theo từng model (bao gồm `minimal`, `low`, `medium`, `high`, `extra-high` / `xhigh`).
   - Hỗ trợ `gemini-helium` (đã thêm alias `gemini-4-helium` và `featured-helium`), `gemini-4-neon`, `gemini-4-carbon`, `gemma-4` và model tạo ảnh có thinking.
 - **Phân biệt `Trial Pro` và `Pro` trả phí:** Tự động nhận diện tài khoản dùng thử và tự động cách ly lỗi **theo từng cặp tài khoản + model** (`不支持: <model> ×`), tránh làm hỏng cả tài khoản khi chỉ một model bị giới hạn.
-- **Extension đồng bộ Cookie chế độ kép `v2.3.6`:**
+- **Extension đồng bộ Cookie chế độ kép `v2.3.10`:**
   - Tự động đồng bộ Cookie khi chạy cục bộ (không cần mật khẩu).
   - Yêu cầu mật khẩu quản trị Web khi kết nối từ xa.
   - Hỗ trợ **Chrome / Edge** (Manifest V3) và **Firefox** (gói `.xpi`).
@@ -29,6 +29,10 @@ Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **
   - Thêm công tắc **Ẩn chuỗi suy nghĩ gốc (tắt `mode=1`, mặc định tắt)** ngay trong phần Cài đặt giúp giữ nguyên khả năng suy luận mà không đè lên RP preset trên SillyTavern.
   - Khôi phục hành vi mặc định `auto` cho `gemini-4-carbon`, bổ sung nhịp giữ kết nối (`10s` non-stream OpenAI, `5s` fake-stream Gemini), tối ưu HTTP/2 PING (`50s` / giới hạn 16 lần im lặng) cho các request rất dài.
   - Sửa cách tính tốc độ `tok/s` khi suy nghĩ ẩn / giả stream kèm chú thích chi tiết trên giao diện Diagnostics.
+- **Cập nhật mới nhất (`v2026.12.30.1`):**
+  - Gia cố bảo mật toàn diện (PR#13), sửa lỗi Schema/tool index (PR#6) và **11 bản vá ổn định/giao thức** (xử lý 504/400 chính xác hơn, nhắc đồng bộ cổng Extension khi đổi cổng lắng nghe).
+  - Nâng cấp **Extension `v2.3.10`** (Chrome/Edge/Firefox) sửa lỗi nhận nhầm chưa đăng nhập và lỗi đè slot `u/0` khi đăng nhập nhiều tài khoản.
+  - **Hỗ trợ đầy đủ Linux / VPS:** bảng điều khiển dòng lệnh Linux, bộ cài trình duyệt tùy chỉnh đường dẫn (hỗ trợ Xvfb/noVNC), tùy chọn **Gia hạn trực tiếp VPS** và tài liệu hướng dẫn trong `docs/LINUX_VPS_KEEPALIVE.md`, `docs/LINUX_VPS_MANUAL.md`.
 
 ---
 

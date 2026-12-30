@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Menu, Key, RefreshCw, ShieldAlert, ShieldCheck, Sun, Moon, ArrowUpCircle, Languages } from 'lucide-vue-next'
+import { Menu, Key, RefreshCw, ShieldAlert, ShieldCheck, Sun, Moon, ArrowUpCircle, Languages, Download } from 'lucide-vue-next'
 import { useAuthStore } from '@/stores/auth.ts'
 import { useThemeStore } from '@/stores/theme.ts'
 import { useI18n } from '@/i18n'
@@ -9,12 +9,14 @@ defineProps<{
   refreshing?: boolean
   hasUpdate?: boolean
   checkingUpdate?: boolean
+  showInstallBrowser?: boolean
 }>()
 
 const emit = defineEmits<{
   toggleSidebar: []
   openTokenModal: []
   openUpdateModal: []
+  openInstallBrowserModal: []
   refresh: []
 }>()
 
@@ -66,6 +68,19 @@ const { locale, t, toggleLocale } = useI18n()
       >
         <Languages class="w-3.5 h-3.5 text-brand-600 dark:text-brand-400 shrink-0" />
         <span class="font-mono text-[11px]">{{ locale === 'vi' ? 'VI' : '中文' }}</span>
+      </button>
+
+      <!-- Linux 无浏览器时在顶栏显示「安装浏览器」按钮 -->
+      <button
+        v-if="showInstallBrowser"
+        type="button"
+        class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-amber-400/90 dark:border-amber-500/60 bg-amber-50/90 dark:bg-amber-500/15 text-xs font-medium text-amber-800 dark:text-amber-200 hover:bg-amber-100/90 dark:hover:bg-amber-500/25 transition-all cursor-pointer whitespace-nowrap"
+        :title="t('检测到当前为 Linux 环境且未安装可用浏览器，点击可选择类型与安装位置')"
+        @click="emit('openInstallBrowserModal')"
+      >
+        <Download class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+        <span class="hidden sm:inline">{{ t('安装浏览器') }}</span>
+        <span class="sm:hidden">{{ t('装浏览器') }}</span>
       </button>
 
       <!-- Nút kiểm tra cập nhật -->

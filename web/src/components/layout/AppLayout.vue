@@ -7,6 +7,7 @@ import Topbar from './Topbar.vue'
 import TokenSettingsModal from '@/components/modals/TokenSettingsModal.vue'
 import UpdateCheckModal from '@/components/modals/UpdateCheckModal.vue'
 import ExtensionVersionMismatchModal from '@/components/modals/ExtensionVersionMismatchModal.vue'
+import InstallBrowserModal from '@/components/modals/InstallBrowserModal.vue'
 import ToastContainer from '@/components/ui/ToastContainer.vue'
 import { systemApi } from '@/api/system.ts'
 import { poolApi } from '@/api/pool.ts'
@@ -16,6 +17,7 @@ import { useSystemStore } from '@/stores/system.ts'
 import { useToastStore } from '@/stores/toast.ts'
 import { useI18n } from '@/i18n'
 import type {
+  BrowserEnvInfo,
   ExtensionSyncStatus,
   ExtensionVersionMismatchItem,
   SystemUpdateCheckResponse,
@@ -23,6 +25,8 @@ import type {
 
 const EXT_CHECKED_BOOT_KEY = 'asp_ext_ver_checked_boot_id'
 const POST_UPDATE_EXT_CHECK_KEY = 'asp_post_update_ext_check'
+const BROWSER_ENV_CHECKED_BOOT_KEY = 'asp_browser_env_checked_boot_id'
+const BROWSER_ENV_CACHE_KEY = 'asp_browser_env_cache'
 
 const route = useRoute()
 const accountsStore = useAccountsStore()
@@ -35,6 +39,9 @@ const sidebarOpen = ref(false)
 const tokenModalOpen = ref(false)
 const updateModalOpen = ref(false)
 const extMismatchModalOpen = ref(false)
+const installBrowserModalOpen = ref(false)
+const browserEnv = ref<BrowserEnvInfo | null>(null)
+const recheckingBrowserEnv = ref(false)
 const recheckingExt = ref(false)
 const reloadingExt = ref(false)
 const restartingBrowserId = ref('')
@@ -45,6 +52,13 @@ const extStatus = ref<ExtensionSyncStatus | null>(null)
 let startupRetryTimer: ReturnType<typeof setTimeout> | null = null
 
 const hasUpdate = computed(() => Boolean(updateInfo.value?.ok && updateInfo.value?.has_update))
+const showInstallBrowser = computed(() =>
+  Boolean(
+    browserEnv.value?.is_linux &&
+      !browserEnv.value?.has_browser &&
+      !browserEnv.value?.direct_rotate_active,
+  ),
+)
 const mismatchedExtItems = computed<ExtensionVersionMismatchItem[]>(() => {
   if (extStatus.value?.consent !== 'accepted' || !extStatus.value?.version_mismatch) return []
   return extStatus.value.mismatched_instances ?? []
@@ -171,17 +185,28 @@ async function handleAutoReloadExtensions() {
       await checkExtensionVersion('manual')
       return
     }
-    toast.info(t('已向 {count} 个浏览器扩展下发重载指令，等待 3 秒后自动复检...', { count: res.dispatched_count }))
-    await new Promise((resolve) => setTimeout(resolve, 2800))
-    const status = await poolApi.extensionStatus()
-    extStatus.value = status
-    if (status.version_mismatch && (status.mismatched_instances?.length ?? 0) > 0) {
+    toast.info(t('已向 {count} 个浏览器扩展下发重载指令，正在等待扩展回连确认...', { count: res.dispatched_count }))
+    let status: ExtensionSyncStatus | null = null
+    for (let attempt = 0; attempt < 8; attempt += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 1200))
+      status = await poolApi.extensionStatus()
+      extStatus.value = status
+      if (!status.version_mismatch || (status.mismatched_instances?.length ?? 0) === 0) {
+        break
+      }
+    }
+    if (status && status.version_mismatch && (status.mismatched_instances?.length ?? 0) > 0) {
       extMismatchModalOpen.value = true
-      toast.warning(
-        t('仍有旧版扩展（v2.3.4 及以下）需要升级一次，可在弹窗中点击「安全重启浏览器升级」或手动重新加载'),
-        6000,
+      const hasTrueLegacy = (status.mismatched_instances ?? []).some(
+        (item) => item.supports_auto_reload === false,
       )
-    } else {
+      toast.warning(
+        hasTrueLegacy
+          ? t('仍有旧版扩展（v2.3.4 及以下）需要升级一次，可在弹窗中点击「安全重启浏览器升级」或手动重新加载')
+          : t('扩展已收到重载指令，但浏览器仍报告旧版本号（常见于 manifest 变更后未重读磁盘），请在扩展页点一次「重新加载」或重启浏览器'),
+        7000,
+      )
+    } else if (status) {
       extMismatchModalOpen.value = false
       if (status.server_boot_id) {
         localStorage.setItem(EXT_CHECKED_BOOT_KEY, status.server_boot_id)
@@ -247,6 +272,37 @@ async function handleOpenFirefoxDebug(item: ExtensionVersionMismatchItem) {
   }
 }
 
+async function checkBrowserEnv(trigger: 'startup' | 'post-update' | 'manual' = 'startup') {
+  if (trigger === 'manual') recheckingBrowserEnv.value = true
+  try {
+    const res = await systemApi.getBrowserEnv()
+    if (res.ok) {
+      browserEnv.value = res
+      try {
+        localStorage.setItem(BROWSER_ENV_CACHE_KEY, JSON.stringify(res))
+        if (res.server_boot_id) {
+          localStorage.setItem(BROWSER_ENV_CHECKED_BOOT_KEY, res.server_boot_id)
+        }
+      } catch {
+        // ignore storage errors
+      }
+    }
+  } catch {
+    // ignore
+  } finally {
+    if (trigger === 'manual') recheckingBrowserEnv.value = false
+  }
+}
+
+function handleBrowserInstalled(env: BrowserEnvInfo) {
+  browserEnv.value = env
+  try {
+    localStorage.setItem(BROWSER_ENV_CACHE_KEY, JSON.stringify(env))
+  } catch {
+    // ignore
+  }
+}
+
 onMounted(() => {
   if (!authStore.adminAccessAllowed || (authStore.authEnabled && !authStore.token)) {
     return
@@ -305,9 +361,11 @@ async function handleRefresh() {
         :refreshing="refreshing"
         :has-update="hasUpdate"
         :checking-update="checkingUpdate"
+        :show-install-browser="showInstallBrowser"
         @toggle-sidebar="sidebarOpen = !sidebarOpen"
         @open-token-modal="tokenModalOpen = true"
         @open-update-modal="updateModalOpen = true"
+        @open-install-browser-modal="installBrowserModalOpen = true"
         @refresh="handleRefresh"
       />
 
@@ -366,7 +424,7 @@ async function handleRefresh() {
       v-model="updateModalOpen"
       :initial-data="updateInfo"
       @checked="updateInfo = $event"
-      @updated="checkExtensionVersion('post-update')"
+      @updated="() => { checkExtensionVersion('post-update'); checkBrowserEnv('post-update') }"
     />
 
     <!-- Global Extension Version Mismatch Modal -->
@@ -381,6 +439,15 @@ async function handleRefresh() {
       @reload="handleAutoReloadExtensions"
       @restart-browser="handleRestartBrowserForLegacy"
       @open-firefox-debug="handleOpenFirefoxDebug"
+    />
+
+    <!-- Global Linux Browser Installer Modal -->
+    <InstallBrowserModal
+      v-model="installBrowserModalOpen"
+      :browser-env="browserEnv"
+      :rechecking="recheckingBrowserEnv"
+      @recheck="checkBrowserEnv('manual')"
+      @installed="handleBrowserInstalled"
     />
   </div>
 </template>

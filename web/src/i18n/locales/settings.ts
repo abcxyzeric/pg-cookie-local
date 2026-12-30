@@ -504,4 +504,15 @@ export const SETTINGS_VI: Record<string, string> = {
   '）或思考预算：': ') hoặc ngân sách suy luận: ',
   '不影响模型内部深度思考与智力': 'không ảnh hưởng đến khả năng suy luận sâu hay trí thông minh bên trong của model',
   '，只是让 Google 不再返回原生英文思维链，避免抢占酒馆等客户端的 RP 预设思维链。关闭时保持原样（选思考后缀或传思考参数时正常吐原生思维链）；保存后即时生效，无需重启。': ', chỉ ngăn Google trả về chuỗi suy nghĩ tiếng Anh gốc để tránh đè lên chuỗi suy nghĩ RP preset trên SillyTavern và các client khác. Khi tắt sẽ giữ nguyên như cũ; lưu xong có hiệu lực ngay, không cần khởi động lại.',
+
+  // v2026.12.28.2: Extension port sync reminder modal
+  '请同步修改浏览器扩展端口': 'Vui lòng đồng bộ lại cổng trong Extension',
+  '检测到当前正在使用浏览器扩展模式，网关端口已更改为': 'Phát hiện đang dùng chế độ Extension, cổng Gateway đã đổi thành',
+  '（原端口 {port}）': ' (cổng cũ {port})',
+  '请务必同步修改浏览器扩展里的「网关地址」端口；不修改扩展端口会导致扩展无法向网关传输 Cookie 及自动保活续期。': 'Hãy đổi cổng trong mục "Địa chỉ Gateway" của Extension; nếu không đồng bộ, Extension sẽ không thể gửi Cookie và gia hạn tự động.',
+  '新的扩展网关地址（本机直连）': 'Địa chỉ Gateway mới cho Extension (nội bộ)',
+  '复制地址': 'Sao chép địa chỉ',
+  '操作方法：点击浏览器右上角「AI Studio PG · Cookie 同步」扩展图标 → 将 网关地址 改为上方新地址 → 点击「保存设置并测试连接」（若用其他设备推 Cookie 到本机，也请同步修改目标端口）。': 'Cách làm: bấm biểu tượng Extension "AI Studio PG · Cookie 同步" → đổi Địa chỉ Gateway sang địa chỉ mới ở trên → bấm "Lưu cài đặt và kiểm tra kết nối".',
+  '网关正在按新端口 {port} 重启，点击下方「确定」后将自动跳转到新地址。': 'Gateway đang khởi động lại theo cổng mới {port}, bấm "Xác nhận" bên dưới để tự chuyển sang địa chỉ mới.',
+  '确定': 'Xác nhận',
 }

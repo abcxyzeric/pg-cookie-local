@@ -1,8 +1,6 @@
-import { ref } from 'vue'
+import { onUnmounted, ref } from 'vue'
 import { useToastStore } from '@/stores/toast.ts'
 import { t } from '@/i18n'
-
-let timer: ReturnType<typeof setTimeout> | undefined
 
 /**
  * Sao chép văn bản vào khay nhớ tạm và ghi nhớ trạng thái "đã sao chép" trong 2 giây.
@@ -10,6 +8,7 @@ let timer: ReturnType<typeof setTimeout> | undefined
 export function useClipboard() {
   const toast = useToastStore()
   const copied = ref<string | number | null>(null)
+  let timer: ReturnType<typeof setTimeout> | undefined
 
   async function copy(text: string, key: string | number, message = t('已复制到剪贴板')) {
     try {
@@ -20,11 +19,21 @@ export function useClipboard() {
     }
     copied.value = key
     toast.success(message)
-    clearTimeout(timer)
+    if (timer !== undefined) {
+      clearTimeout(timer)
+    }
     timer = setTimeout(() => {
+      timer = undefined
       if (copied.value === key) copied.value = null
     }, 2000)
   }
+
+  onUnmounted(() => {
+    if (timer !== undefined) {
+      clearTimeout(timer)
+      timer = undefined
+    }
+  })
 
   return { copied, copy }
 }

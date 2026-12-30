@@ -100,6 +100,8 @@ def parse_upstream_grpc_error(raw_response: str) -> tuple[int | None, str]:
                     if (
                         len(obj) >= 2
                         and isinstance(obj[0], int)
+                        and not isinstance(obj[0], bool)
+                        and 1 <= obj[0] <= 16
                         and isinstance(obj[1], str)
                         and obj[1]
                     ):
@@ -113,13 +115,29 @@ def parse_upstream_grpc_error(raw_response: str) -> tuple[int | None, str]:
                     if isinstance(err, dict) and "message" in err:
                         code = err.get("code")
                         return (
-                            int(code) if isinstance(code, (int, float)) else None
+                            int(code)
+                            if isinstance(code, int)
+                            and not isinstance(code, bool)
+                            and 1 <= code <= 16
+                            else None
                         ), str(err["message"])
                 return None
 
             found = _find_grpc(data)
             if found is not None:
                 return found
+        elif isinstance(data, dict):
+            err = data.get("error")
+            if isinstance(err, dict) and err.get("message"):
+                code = err.get("code")
+                grpc_c = (
+                    int(code)
+                    if isinstance(code, int)
+                    and not isinstance(code, bool)
+                    and 1 <= code <= 16
+                    else None
+                )
+                return grpc_c, str(err["message"])
     except Exception:
         pass
 
@@ -235,6 +253,42 @@ _ZERO_QUOTA_LIMIT_RE = re.compile(
 )
 
 
+_PARAM_VALIDATION_MARKERS: tuple[str, ...] = (
+    "invalid json payload",
+    "invalid value at",
+    "unknown name",
+    "cannot find field",
+    "fieldviolations",
+    "function_declarations",
+    "generatecontentrequest.",
+    "tools[",
+    "contents[",
+    "generation_config.",
+    "generationconfig.",
+    "system_instruction",
+    "json schema",
+)
+
+_QUOTED_ECHO_RE = re.compile(
+    r'"(?:\\.|[^"\\])*"|`[^`\n]*`|(?<![A-Za-z0-9])\'(?:\\.|[^\'\\])*\'(?![A-Za-z0-9])'
+)
+
+
+def _is_param_validation_error_payload(text: str) -> bool:
+    """识别 Google 400 请求参数/字段校验报错（其消息常回显用户工具名或参数内容）。"""
+    if not text:
+        return False
+    lower = text.lower()
+    return any(marker in lower for marker in _PARAM_VALIDATION_MARKERS)
+
+
+def _strip_quoted_echoes(text: str) -> str:
+    """剥离报错正文中用引号回显的用户文本/工具名/参数值，避免其中的片段触发权限误判。"""
+    if not text:
+        return ""
+    return _QUOTED_ECHO_RE.sub(" ", text)
+
+
 def is_model_unavailable_for_account_payload(text: str) -> bool:
     """识别上游明确拒绝当前账号使用指定模型的权限/权益错误（绝不误伤普通 WAA 403 或瞬时路由 404）。"""
     if not text:
@@ -283,7 +337,7 @@ def is_zero_quota_limit_error(exc: UsageLimitExceeded) -> bool:
     """识别 429 配额错误中明确标明上限为 0（例如免费/试用号在该模型上 limit: 0）的情况。"""
     quota_info = getattr(exc, "quota_info", None)
     if quota_info is not None:
-        limit_val = getattr(quota_info, "limit_value", None)
+        limit_val = getattr(quota_info, "limit", None)
         if limit_val is not None and limit_val == 0:
             return True
     raw_text = f"{exc}\n{getattr(exc, 'raw_body', '') or ''}"
@@ -326,8 +380,7 @@ def classify_error(
     # reCAPTCHA / 人机验证判定：跳过 400 参数类报错，避免工具名/字段名含 captcha 误停正常账号
     if not is_param_error and is_captcha_challenge_payload(body):
         return AccountVerificationRequiredError(
-            "账号触发 Google reCAPTCHA 人机验证（需手机扫码确认）"
-            f" (HTTP {status})"
+            f"账号触发 Google reCAPTCHA 人机验证（需手机扫码确认） (HTTP {status})"
         )
     if is_region_restricted_payload(clean_msg) or is_region_restricted_payload(body):
         return RegionNotSupportedError(
@@ -363,14 +416,20 @@ def classify_error(
     if (
         not is_html
         and effective_status in (400, 404)
-        and (
-            is_model_unavailable_for_account_payload(clean_msg)
-            or is_model_unavailable_for_account_payload(body)
-        )
+        and not _is_param_validation_error_payload(clean_msg)
+        and not _is_param_validation_error_payload(body)
     ):
-        return ModelUnavailableForAccountError(
-            f"当前账号无权使用该模型 (HTTP {effective_status}): {clean_msg}"
-        )
+        # 仅在剥离引号内回显的用户工具名/参数值之后再判断权限提示词，避免 400 参数报错误把账号隔离
+        sanitized_msg = _strip_quoted_echoes(clean_msg)
+        is_unavailable = is_model_unavailable_for_account_payload(sanitized_msg)
+        if not is_unavailable and not msg:
+            is_unavailable = is_model_unavailable_for_account_payload(
+                _strip_quoted_echoes(body)
+            )
+        if is_unavailable:
+            return ModelUnavailableForAccountError(
+                f"当前账号无权使用该模型 (HTTP {effective_status}): {clean_msg}"
+            )
     if is_html:
         return TransportError(f"上游返回 HTML 错误页 (HTTP {status})")
     return RequestError(effective_status, clean_msg)
