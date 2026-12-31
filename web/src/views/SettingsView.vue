@@ -10,6 +10,7 @@ import AdminAccessControlCard from '@/components/settings/AdminAccessControlCard
 import ApiKeyManagerCard from '@/components/settings/ApiKeyManagerCard.vue'
 import LogConfigCard from '@/components/settings/LogConfigCard.vue'
 import NetworkAccessCard from '@/components/settings/NetworkAccessCard.vue'
+import StorageCleanupCard from '@/components/settings/StorageCleanupCard.vue'
 import VisualConfigEditor from '@/components/config/VisualConfigEditor.vue'
 import QuickApiExamples from '@/components/dashboard/QuickApiExamples.vue'
 import Button from '@/components/ui/Button.vue'
@@ -527,6 +528,7 @@ onMounted(() => {
       </div>
 
       <LogConfigCard v-if="config" :initial-config="config" @saved="loadConfig" />
+      <StorageCleanupCard />
       <VisualConfigEditor
         v-if="config"
         :initial-yaml="config.yaml_content"

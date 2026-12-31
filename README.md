@@ -2,7 +2,7 @@
 
 Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **Google AI Studio** thành API tương thích **OpenAI (`/v1`)** và **Google Gemini (`/v1beta`)**, hỗ trợ xoay vòng đa tài khoản tự động (`round_robin`), giữ Cookie sống, kèm giao diện Web Console và tiện ích trình duyệt (Extension) **Việt hóa 100%** (có nút chuyển đổi **`VI ⇄ 中文`** ngay trên giao diện).
 
-> **Phiên bản:** `v2026.12.30.1-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
+> **Phiên bản:** `v2026.12.31.1-stable` (tích hợp từ upstream `sitingge/aistudio-api-oneclick`, phát triển trên nền `DeconstructedCube/aistudio-api`).
 
 ---
 
@@ -33,6 +33,10 @@ Cổng API trung gian cục bộ (local gateway) chuyển đổi tài khoản **
   - Gia cố bảo mật toàn diện (PR#13), sửa lỗi Schema/tool index (PR#6) và **11 bản vá ổn định/giao thức** (xử lý 504/400 chính xác hơn, nhắc đồng bộ cổng Extension khi đổi cổng lắng nghe).
   - Nâng cấp **Extension `v2.3.10`** (Chrome/Edge/Firefox) sửa lỗi nhận nhầm chưa đăng nhập và lỗi đè slot `u/0` khi đăng nhập nhiều tài khoản.
   - **Hỗ trợ đầy đủ Linux / VPS:** bảng điều khiển dòng lệnh Linux, bộ cài trình duyệt tùy chỉnh đường dẫn (hỗ trợ Xvfb/noVNC), tùy chọn **Gia hạn trực tiếp VPS** và tài liệu hướng dẫn trong `docs/LINUX_VPS_KEEPALIVE.md`, `docs/LINUX_VPS_MANUAL.md`.
+- **Cập nhật mới nhất (`v2026.12.31.1`):**
+  - Thêm bảng **Dung lượng lưu trữ & Dọn dẹp an toàn 1 chạm** ngay trong mục Cài đặt (`StorageCleanupCard`), chỉ xóa cache tạm/bản sao lưu cũ/log xoay vòng, tuyệt đối không chạm Cookie hay cấu hình.
+  - Tự động dọn cache biên dịch `.deps` sau khi build/khởi động trên cả 4 nền tảng (Windows / Linux / macOS / Termux), thêm giới hạn xoay vòng log Docker.
+  - Sửa lỗi hiển thị IP ngoại mạng thành `unknown` khi chạy qua tunnel/reverse proxy và đồng nhất định dạng nhật ký hoạt động.
 
 ---
 
